@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Health Assistant</title>
+  <style>
+   *, *::before, *::after {
+    box-sizing: border-box;
+   }
+  /* Page layout */
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f8ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    font-size: 16px;            /* bigger base text */
+    line-height: 1.55;
+  }
+
+  h1 { color: #333; margin: 0 0 8px; font-size: 32px; }
+  p  { color: #555; margin: 0 0 16px; }
+
+  /* Inputs */
+  textarea {
+    width: 670px; max-width: 92vw; height: 130px;
+    padding: 12px; border-radius: 10px; border: 1px solid #c9d1e0;
+    font-size: 15px; resize: vertical;
+    display: block;
+    margin: 0 auto;
+  }
+  button {
+    margin-top: 14px; padding: 12px 22px; border: none; border-radius: 8px;
+    background-color: #0d6efd; color: #fff; font-size: 15px; cursor: pointer;
+    font-weight: 600;
+  }
+  button:hover { background-color: #0b5ed7; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Output container: act like a plain holder (no background or shadow!) */
+  #output {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 670px; max-width: 92vw;
+    margin-top: 20px;
+    padding: 0;                 /* remove inner padding */
+    background: transparent;    /* no white box */
+    box-shadow: none;           /* no shadow */
+    border-radius: 0;           /* no radius */
+    white-space: normal;        /* allow normal wrapping */
+    text-align: left;
+    min-height: 0;
+  }
+
+  /* Result card we inject inside #output */
+  .card {
+    width: 100%;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+    padding: 24px;
+  }
+
+  /* Triage row */
+  .triage-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+
+  /* Compact pill badge */
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 10px; border-radius: 999px; line-height: 1;
+    font-size: 12px; color: #fff; background: #6c757d; white-space: nowrap;
+  }
+  .badge.minor    { background: #198754; }
+  .badge.moderate { background: #fd7e14; }
+  .badge.urgent   { background: #dc3545; }
+
+  /* Sections and list text sizes */
+  .section-title { font-weight: 700; margin: 20px 0 10px; font-size: 18px; }
+  ul { margin: 6px 0 0 22px; }
+  li { margin: 6px 0; }
+</style>
+</head>
+
+<body>
+  <h1>AI Health Assistant</h1>
+  <p>Enter your symptoms below:</p>
+  <textarea id="symptoms" placeholder="e.g. cough, fever, sore throat"></textarea><br>
+  <button onclick="askAI()">Get Suggestion</button>
+
+  <div id="output"></div>
+
+  <script>
+    async function askAI() {
+      const output = document.getElementById("output");
+      const symptoms = document.getElementById("symptoms").value.trim();
+
+      if (!symptoms) {
+        output.textContent = "Please enter symptoms.";
+        return;
+      }
+
+      output.textContent = "Thinking...";
+      try {
+        const response = await fetch("/suggest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ symptoms })
+        });
+
+        const data = await response.json();
+        output.innerHTML = renderStructured(data);
+      } catch (err) {
+        output.textContent = "Error: " + err.message;
+      }
+    }
+
+    function renderList(items) {
+      if (!items || !items.length) return "<i>None</i>";
+      return "<ul>" + items.map(i => `<li>${i}</li>`).join("") + "</ul>";
+    }
+
+    function renderStructured(data) {
+      const level = (data.triage || "moderate").toLowerCase();
+      return `
+        <div class="card">
+          <div class="triage-row">
+            <div class="section-title" style="margin:0">Triage:</div>
+            <span class="badge ${level}">${data.triage}</span>
+          </div>
+
+          <div class="section-title">Possible OTC options:</div>
+          ${renderList(data.otc)}
+
+          <div class="section-title">Self-care advice:</div>
+          ${renderList(data.self_care)}
+
+          <div class="section-title">Red-flag symptoms (seek urgent care if present):</div>
+          ${renderList(data.red_flags)}
+
+          <div style="margin-top:14px;"><i>${data.disclaimer}</i></div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
+

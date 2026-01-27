@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Health Assistant</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f8ff;
+           display: flex; flex-direction: column; align-items: center;
+           justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
+    h1 { color: #333; margin: 0 0 8px; }
+    p  { color: #555; margin: 0 0 16px; }
+    textarea { width: 400px; max-width: 90vw; height: 120px; padding: 10px;
+               border-radius: 8px; border: 1px solid #ccc; font-size: 14px; resize: vertical; }
+    button { margin-top: 12px; padding: 10px 20px; border: none; border-radius: 6px;
+             background-color: #007BFF; color: white; font-size: 14px; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #output { width: 400px; max-width: 90vw; margin-top: 20px; background: #fff; padding: 15px;
+              border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,.1); white-space: pre-wrap; text-align: left; min-height: 24px; }
+  </style>
+</head>
+<body>
+  <h1>AI Health Assistant</h1>
+  <p>Enter your symptoms below:</p>
+
+  <textarea id="symptoms" placeholder="e.g., cough, mild fever, sore throat"></textarea><br>
+  <button id="sendBtn" onclick="askAI()">Get Suggestion</button>
+
+  <div id="output"></div>
+
+  <script>
+    async function askAI() {
+      const btn = document.getElementById('sendBtn');
+      const output = document.getElementById('output');
+      const symptoms = document.getElementById('symptoms').value.trim();
+
+      if (!symptoms) { output.textContent = "Please enter your symptoms."; return; }
+
+      btn.disabled = true;
+      output.textContent = "Analyzing your symptoms...";
+
+      try {
+        const res = await fetch('/suggest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symptoms })
+        });
+        const data = await res.json();
+        if (!res.ok) output.textContent = data.error || 'Something went wrong.';
+        else output.textContent = data.suggestion || 'No suggestion.';
+      } catch (err) {
+        output.textContent = 'Network error. Is the server running?';
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
+

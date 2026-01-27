@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Health Assistant</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f8ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  h1 {
+    color: #333;
+  }
+  p {
+    color: #555;
+  }
+  textarea {
+    width: 400px;
+    height: 120px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+  }
+  button {
+    margin-top: 12px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #007BFF;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #0056b3;
+  }
+  #output {
+    width: 400px;
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    white-space: pre-wrap;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+  <h1>AI Health Assistant</h1>
+  <p>Enter your symptoms below:</p>
+  <textarea id="symptoms" placeholder="e.g. cough, fever, sore throat"></textarea><br>
+  <button onclick="askAI()">Get Suggestion</button>
+  <div id="output"></div>
+
+<script>
+  async function askAI() {
+    const output = document.getElementById("output");
+    output.textContent = "Analyzing your symptoms...";
+    const symptoms = document.getElementById("symptoms").value;
+
+    const r = await fetch("/suggest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ symptoms })
+    });
+    const data = await r.json();
+
+    if (data.error) { output.textContent = data.error; return; }
+
+    // pretty print the structured result
+    output.innerHTML = `
+      <b>Triage:</b> ${data.triage}<br><br>
+      <b>OTC options:</b><br>- ${data.otc.join("<br>- ")}<br><br>
+      <b>Self-care:</b><br>- ${data.self_care.join("<br>- ")}<br><br>
+      <b>Red flags:</b><br>- ${data.red_flags.join("<br>- ")}<br><br>
+      <i>${data.disclaimer}</i>
+    `;
+  }
+</script>
+</body>
+</html>
+
