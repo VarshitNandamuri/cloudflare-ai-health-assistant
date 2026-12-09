@@ -2,11 +2,9 @@
 
 ## Overview
 
-This project is an AI-powered health information assistant built using Cloudflare Workers and Workers AI. Users can enter their symptoms through a simple web interface and receive general health information and self-care suggestions.
+This project is an AI-powered health information assistant built using Cloudflare Workers and Workers AI. Users can enter their symptoms through a web interface and receive general health information and self-care suggestions.
 
-The goal of this project is to explore how artificial intelligence and cloud computing can be used to make health information more accessible.
-
-This application is intended for educational purposes and is not a replacement for professional medical advice.
+The purpose of this project is to explore how artificial intelligence and cloud computing can be used to make health information more accessible.
 
 ## Features
 
@@ -21,14 +19,14 @@ This application is intended for educational purposes and is not a replacement f
 
 ## Technologies Used
 
-- JavaScript
 - HTML
 - CSS
+- JavaScript
+- Node.js
 - Cloudflare Workers
 - Cloudflare Workers AI
 - Llama 3
 - Wrangler CLI
-- Node.js
 - Vitest
 
 ## Installation and Setup
@@ -65,7 +63,7 @@ npx wrangler login
 
 ## How to Run
 
-Start the local development server:
+Start the development server:
 
 ```bash
 npm run dev
@@ -73,7 +71,7 @@ npm run dev
 
 Open the local URL displayed in the terminal.
 
-Enter a symptom in the web interface and submit it to receive an AI-generated response.
+Enter symptoms in the web interface and submit them to receive an AI-generated response.
 
 ## How It Works
 
@@ -81,7 +79,7 @@ Enter a symptom in the web interface and submit it to receive an AI-generated re
 2. The frontend sends the information to the Cloudflare Worker.
 3. The Worker processes the request using Workers AI.
 4. The AI model generates a structured response.
-5. The response is displayed on the web interface along with a medical disclaimer.
+5. The response is displayed to the user along with a medical disclaimer.
 
 ## Example Usage
 
@@ -89,15 +87,15 @@ Example input:
 
 "I have a mild headache and feel tired."
 
-The application is designed to return information such as:
+The application is designed to provide:
 
-- Symptom severity
-- General self-care suggestions
-- Possible over-the-counter options
-- Warning signs that may require medical attention
-- Medical disclaimer
+- General information about symptom severity.
+- Possible self-care suggestions.
+- Possible over-the-counter options.
+- Warning signs that may require medical attention.
+- A medical disclaimer.
 
-The actual response may vary depending on the input and the AI model.
+The response may vary depending on the symptoms entered and the AI model.
 
 ## Live Demo
 
@@ -129,21 +127,20 @@ npm run deploy
 
 ## What I Learned
 
-Through this project, I learned how to connect an AI model to a web application, work with serverless computing, and handle structured responses using JavaScript.
-
-I also gained experience using Cloudflare Workers, API requests, and cloud deployment tools.
+Through this project, I learned how to connect an AI model to a web application and work with serverless computing. I also gained experience with JavaScript, API requests, JSON responses, and cloud deployment.
 
 ## Future Improvements
 
 - Improve the user interface.
-- Add better input validation and error handling.
+- Add better input validation.
+- Improve error handling.
 - Improve accessibility on mobile devices.
 - Add more automated tests.
-- Improve the reliability and safety of AI-generated responses.
+- Improve the reliability of AI-generated responses.
 
 ## Disclaimer
 
-This application is for educational and informational purposes only. AI-generated responses may be inaccurate and should not be used for medical diagnosis or treatment decisions. Always consult a qualified healthcare professional for medical concerns.
+This project is intended for educational and informational purposes only. AI-generated responses may be inaccurate and should not be used for medical diagnosis or treatment decisions. Users should consult a qualified healthcare professional for medical concerns.
 
 ## Author
 
